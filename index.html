@@ -3,18 +3,344 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Universe</title>
+<title>My Universe — sua vida organizada em um só lugar</title>
+<meta name="description" content="Agenda, finanças, metas, veículos e compras num app só, com o seu dia inteiro na tela Hoje. Funciona sem internet e sincroniza sozinho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center;
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: Canvas; color: CanvasText; }
-  p { opacity: .8; }
+  :root {
+    --sky: #eef1fa;
+    --paper: #ffffff;
+    --ink: #1b2140;
+    --ink-soft: #4a5275;
+    --line: #d6dbef;
+    --agenda: #3d6be0;
+    --finance: #13906a;
+    --goals: #c98a00;
+    --vehicles: #7a5af8;
+    --shopping: #d9466f;
+    --today: #1b2140;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--sky);
+    color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--agenda); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1120px, 100% - 48px); margin-inline: auto; }
+
+  /* Topo */
+  header.top { padding: 22px 0; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 800 1.25rem/1 var(--display); letter-spacing: -0.01em; }
+  .brand svg { width: 30px; height: 30px; }
+  nav.top-links { display: flex; gap: 22px; font-size: 0.95rem; }
+  nav.top-links a { text-decoration: none; color: var(--ink-soft); }
+  nav.top-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Abertura */
+  .hero { padding: 28px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 {
+    font: 800 clamp(2.6rem, 6vw, 4.6rem)/0.98 var(--display);
+    letter-spacing: -0.035em;
+    margin: 0 0 24px;
+    max-width: 12ch;
+  }
+  .hero p.lead { font-size: 1.2rem; color: var(--ink-soft); max-width: 34ch; margin: 0 0 32px; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .button {
+    display: inline-block; padding: 14px 24px; border-radius: 999px; background: var(--ink); color: #fff;
+    font-weight: 700; text-decoration: none;
+  }
+  .button:hover { background: #2b3463; }
+  .status small { color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* O sistema de órbitas: Hoje no centro e as áreas em volta. */
+  .orbits { position: relative; width: 100%; aspect-ratio: 680 / 540; max-width: 600px; justify-self: center; }
+  .orbits svg { width: 100%; height: 100%; overflow: visible; }
+  .ring { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .planet-name { font: 600 15px var(--display); fill: var(--ink); }
+  .sun-title { font: 800 30px var(--display); fill: #fff; letter-spacing: -0.02em; }
+  .sun-sub { font: 400 13px var(--text); fill: #c9cff0; }
+
+  /* Hoje */
+  .today { background: var(--paper); padding: 88px 0; }
+  .today .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
+  h2 { font: 800 clamp(2rem, 4vw, 2.9rem)/1.05 var(--display); letter-spacing: -0.03em; margin: 0 0 18px; }
+  .today p { color: var(--ink-soft); max-width: 46ch; }
+  .day {
+    border: 1px solid var(--line); border-radius: 22px; padding: 22px 22px 10px; background: var(--sky);
+  }
+  .day h3 { font: 600 1.05rem var(--display); margin: 0 0 14px; color: var(--ink-soft); }
+  .day ol { list-style: none; margin: 0; padding: 0; }
+  .day li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+  .day li:first-child { border-top: 0; }
+  .day time { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .day .what { display: flex; align-items: baseline; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+  .day .amount { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* Áreas */
+  .areas { padding: 96px 0 72px; }
+  .areas-intro { max-width: 52ch; margin-bottom: 40px; }
+  .areas-intro p { color: var(--ink-soft); margin: 0; }
+  .area { display: grid; grid-template-columns: 220px 1fr; gap: 32px; padding: 30px 0; border-top: 1px solid var(--line); }
+  .area h3 { display: flex; align-items: center; gap: 12px; font: 800 1.6rem/1.1 var(--display); letter-spacing: -0.02em; margin: 0; }
+  .area h3 .dot { width: 16px; height: 16px; transform: none; }
+  .area ul { margin: 0; padding: 0; list-style: none; columns: 2 280px; column-gap: 40px; }
+  .area li { break-inside: avoid; margin: 0 0 10px; padding-left: 18px; position: relative; }
+  .area li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 7px; height: 2px; background: var(--c); }
+
+  /* Lançar rápido */
+  .quick { background: var(--ink); color: #fff; padding: 88px 0; }
+  .quick .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .quick p { color: #c9cff0; max-width: 44ch; }
+  .chat { display: flex; flex-direction: column; gap: 12px; }
+  .bubble { max-width: 86%; padding: 14px 18px; border-radius: 20px; line-height: 1.45; }
+  .bubble.me { align-self: flex-end; background: #3d6be0; border-bottom-right-radius: 6px; }
+  .bubble.app { align-self: flex-start; background: #2a3260; border-bottom-left-radius: 6px; }
+  .bubble.app strong { display: block; font-family: var(--display); font-weight: 600; margin-bottom: 4px; }
+  .bubble.app span { color: #c9cff0; font-size: 0.95rem; }
+
+  /* Dados */
+  .data { padding: 88px 0; }
+  .data .wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; }
+  .data dl { margin: 0; display: grid; gap: 22px; }
+  .data dt { font: 600 1.15rem var(--display); }
+  .data dd { margin: 4px 0 0; color: var(--ink-soft); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--ink-soft); font-size: 0.95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .today .wrap, .quick .wrap, .data .wrap { grid-template-columns: 1fr; }
+    .orbits { max-width: 400px; }
+    .area { grid-template-columns: 1fr; gap: 14px; }
+    nav.top-links { display: none; }
+  }
 </style>
 </head>
 <body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6" fill="#1b2140"/><ellipse cx="16" cy="16" rx="14" ry="6" fill="none" stroke="#3d6be0" stroke-width="2" transform="rotate(-25 16 16)"/><circle cx="28" cy="10.5" r="2.6" fill="#13906a"/></svg>
+      My Universe
+    </a>
+    <nav class="top-links" aria-label="Seções">
+      <a href="#hoje">O app</a>
+      <a href="#areas">O que organiza</a>
+      <a href="#dados">Seus dados</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <h1>My Universe</h1>
-  <p>Agenda, finanças, veículos, metas e compras num só app.</p>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Sua vida inteira gira em torno de hoje.</h1>
+        <p class="lead">Agenda, dinheiro, metas, carro e compras num app só, e tudo o que importa no dia reunido numa tela.</p>
+        <div class="status">
+          <a class="button" href="mailto:jrleme.dev@gmail.com?subject=Quero%20testar%20o%20My%20Universe">Quero testar</a>
+          <small>Em testes no Android. Em breve no Google Play.</small>
+        </div>
+      </div>
+
+      <div class="orbits">
+        <svg id="orbits" viewBox="-80 -10 680 540" role="img" aria-label="Hoje no centro, com Agenda, Finanças, Metas, Veículos e Compras em volta">
+          <circle class="ring" cx="260" cy="260" r="120"/>
+          <circle class="ring" cx="260" cy="260" r="180"/>
+          <circle class="ring" cx="260" cy="260" r="240"/>
+
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0 260 260" to="360 260 260" dur="60s" repeatCount="indefinite"/>
+            <g transform="translate(380 260)"><g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="60s" repeatCount="indefinite"/>
+              <circle r="18" fill="var(--agenda)"/><text class="planet-name" x="26" y="5">Agenda</text>
+            </g></g>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0 260 260" to="360 260 260" dur="90s" repeatCount="indefinite"/>
+            <g transform="translate(260 80)"><g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="90s" repeatCount="indefinite"/>
+              <circle r="22" fill="var(--finance)"/><text class="planet-name" x="30" y="5">Finanças</text>
+            </g></g>
+            <g transform="translate(260 440)"><g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="90s" repeatCount="indefinite"/>
+              <circle r="15" fill="var(--goals)"/><text class="planet-name" x="23" y="5">Metas</text>
+            </g></g>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0 260 260" to="360 260 260" dur="140s" repeatCount="indefinite"/>
+            <g transform="translate(52 380)"><g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="140s" repeatCount="indefinite"/>
+              <circle r="16" fill="var(--vehicles)"/><text class="planet-name" x="24" y="5">Veículos</text>
+            </g></g>
+            <g transform="translate(468 140)"><g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="140s" repeatCount="indefinite"/>
+              <circle r="17" fill="var(--shopping)"/><text class="planet-name" x="24" y="5">Compras</text>
+            </g></g>
+          </g>
+          <circle cx="260" cy="260" r="74" fill="var(--today)"/>
+          <text class="sun-title" x="260" y="262" text-anchor="middle">Hoje</text>
+          <text class="sun-sub" x="260" y="286" text-anchor="middle">o que importa agora</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="today" id="hoje">
+    <div class="wrap">
+      <div>
+        <h2>Abra o app e veja o seu dia.</h2>
+        <p>A tela Hoje junta, numa linha do tempo, os compromissos, as tarefas, as contas a pagar, a fatura que vence, o hábito do dia e a revisão do carro. Marcou como feito, sai da lista.</p>
+        <p>Um sino avisa o que precisa da sua atenção, como a fatura perto de vencer ou o orçamento de uma categoria estourando.</p>
+      </div>
+      <div class="day" aria-label="Exemplo da tela Hoje">
+        <h3>Quinta, 27 de novembro</h3>
+        <ol>
+          <li><time>08:00</time><span class="what"><span class="dot" style="background: var(--goals)"></span>Academia</span><span class="amount">hábito</span></li>
+          <li><time>10:30</time><span class="what"><span class="dot" style="background: var(--agenda)"></span>Dentista</span><span class="amount">compromisso</span></li>
+          <li><time></time><span class="what"><span class="dot" style="background: var(--finance)"></span>Conta de luz</span><span class="amount">R$ 189,90</span></li>
+          <li><time></time><span class="what"><span class="dot" style="background: var(--finance)"></span>Fatura de novembro vence</span><span class="amount">R$ 414,15</span></li>
+          <li><time>18:00</time><span class="what"><span class="dot" style="background: var(--shopping)"></span>Mercado com a família</span><span class="amount">lista</span></li>
+          <li><time></time><span class="what"><span class="dot" style="background: var(--vehicles)"></span>Troca de óleo em 300 km</span><span class="amount">lembrete</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="areas" id="areas">
+    <div class="wrap">
+      <div class="areas-intro">
+        <h2>Cinco áreas que conversam entre si.</h2>
+        <p>A compra do mercado vira despesa, a manutenção do carro entra na agenda, o dinheiro guardado conta na meta. Você lança uma vez só.</p>
+      </div>
+
+      <article class="area" style="--c: var(--agenda)">
+        <h3><span class="dot" style="background: var(--agenda)"></span>Agenda</h3>
+        <ul>
+          <li>Compromissos e tarefas, com repetição e lembrete</li>
+          <li>Agenda compartilhada por código com quem mora com você</li>
+          <li>Você escolhe quem pode editar, e as mudanças chegam em segundos</li>
+          <li>Opção de esconder o que é dos outros</li>
+        </ul>
+      </article>
+
+      <article class="area" style="--c: var(--finance)">
+        <h3><span class="dot" style="background: var(--finance)"></span>Finanças</h3>
+        <ul>
+          <li>Contas, cartões de crédito e faturas com fechamento e vencimento</li>
+          <li>Receitas, despesas, parcelas e transferências</li>
+          <li>Foto do comprovante (Pix, boleto, extrato do INSS) vira lançamento</li>
+          <li>Importação do extrato do banco</li>
+          <li>Relatórios, orçamento por categoria e o que está em aberto nos cartões</li>
+        </ul>
+      </article>
+
+      <article class="area" style="--c: var(--goals)">
+        <h3><span class="dot" style="background: var(--goals)"></span>Metas</h3>
+        <ul>
+          <li>Hábitos para marcar todo dia</li>
+          <li>Metas de número, como quilos, livros ou quilômetros</li>
+          <li>Guardar dinheiro com depósito automático todo mês</li>
+          <li>Checklists com etapas</li>
+        </ul>
+      </article>
+
+      <article class="area" style="--c: var(--vehicles)">
+        <h3><span class="dot" style="background: var(--vehicles)"></span>Veículos</h3>
+        <ul>
+          <li>Abastecimentos e consumo médio</li>
+          <li>Manutenções por quilometragem ou por data</li>
+          <li>Gastos do carro somados às suas finanças</li>
+        </ul>
+      </article>
+
+      <article class="area" style="--c: var(--shopping)">
+        <h3><span class="dot" style="background: var(--shopping)"></span>Compras</h3>
+        <ul>
+          <li>Listas do mercado e de material escolar, separadas por seção</li>
+          <li>Foto da lista escrita à mão vira lista no app</li>
+          <li>QR Code do cupom fiscal traz os itens e os preços</li>
+          <li>Divida a compra entre contas, item por item</li>
+          <li>Lista compartilhada com a família</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="quick">
+    <div class="wrap">
+      <div>
+        <h2>Escreva do seu jeito. O app entende.</h2>
+        <p>No Lançar rápido, você digita uma frase e o My Universe lança no lugar certo: a despesa na conta, o hábito na meta, o compromisso na agenda. Se ficar em dúvida, pergunta. Se errar, um toque desfaz.</p>
+      </div>
+      <div class="chat" aria-label="Exemplo do Lançar rápido">
+        <div class="bubble me">gastei 32 no mercado no nubank do vanderlei</div>
+        <div class="bubble app"><strong>Despesa de R$ 32,00</strong><span>Mercado, na conta Nubank do Vanderlei</span></div>
+        <div class="bubble me">fui à academia e dentista sexta às 15h</div>
+        <div class="bubble app"><strong>Academia marcada hoje</strong><span>Dentista na sexta às 15:00</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="data" id="dados">
+    <div class="wrap">
+      <div>
+        <h2>Seus dados são seus.</h2>
+      </div>
+      <dl>
+        <div>
+          <dt>Funciona sem internet</dt>
+          <dd>Tudo fica no celular e sincroniza sozinho quando a conexão volta.</dd>
+        </div>
+        <div>
+          <dt>Sem anúncios</dt>
+          <dd>O app não mostra propaganda e não usa seus dados para isso.</dd>
+        </div>
+        <div>
+          <dt>Guardado no Brasil</dt>
+          <dd>A cópia na nuvem fica em servidores em São Paulo, protegida pelo seu login.</dd>
+        </div>
+        <div>
+          <dt>Documentos lidos no aparelho</dt>
+          <dd>A foto do comprovante é lida no celular. CPF, contas e telefones são apagados antes de qualquer texto sair dele.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>My Universe</span>
+    <nav aria-label="Rodapé">
+      <a href="privacidade.html">Política de privacidade</a>
+      <a href="mailto:jrleme.dev@gmail.com">Contato</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Quem pediu menos movimento no sistema vê as órbitas paradas.
+  const orbits = document.getElementById("orbits");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const apply = () => (calm.matches ? orbits.pauseAnimations() : orbits.unpauseAnimations());
+  apply();
+  calm.addEventListener("change", apply);
+</script>
 </body>
 </html>
